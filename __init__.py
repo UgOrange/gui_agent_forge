@@ -1,0 +1,1 @@
+"""Universal GUI Gateway package."""

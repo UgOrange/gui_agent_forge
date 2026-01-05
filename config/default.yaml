@@ -1,0 +1,69 @@
+# Universal GUI Gateway configuration
+
+mcp:
+  port: 9010
+
+# Default adapter if none specified in tool call
+default_adapter: gelab
+
+adapters:
+  - name: gelab
+    type: gelab_local
+    reply_mode: pass_to_client
+    enable_intermediate_logs: false
+    enable_intermediate_image_caption: false
+    enable_intermediate_screenshots: false
+    enable_final_screenshot: false
+    enable_final_image_caption: false
+    agent_loop_config:
+      task_type: parser_0922_summary
+      model_config:
+        model_name: gelab-zero-4b-preview
+        model_provider: local
+        args:
+          temperature: 0.1
+          top_p: 0.95
+          frequency_penalty: 0.0
+          max_tokens: 4096
+        image_preprocess:
+          is_resize: true
+          target_image_size: [728, 728]
+      max_steps: 400
+      delay_after_capture: 2
+      debug: false
+    server_config:
+      log_dir: running_log/server_log/os-copilot-local-eval-logs/traces
+      image_dir: running_log/server_log/os-copilot-local-eval-logs/images
+      debug: false
+
+  - name: open_autoglm
+    type: open_autoglm
+    enabled: true
+    # mode: python | http
+    mode: python
+    model_config:
+      # These fields depend on Open-AutoGLM ModelConfig
+      model_name: glm-4.5v
+      api_key: ${ZHIPUAI_API_KEY}
+      base_url: https://open.bigmodel.cn/api/paas/v4/
+    agent_config:
+      # These fields depend on Open-AutoGLM AgentConfig
+      max_steps: 50
+
+    # If mode=http, configure as follows:
+    # http:
+    #   base_url: http://localhost:9001
+    #   start_endpoint: /start_task
+    #   continue_endpoint: /continue_task
+
+# Device settings
+device:
+  adb_path: adb
+  timeout_sec: 30
+  adb_keyboard:
+    ime_id: com.android.adbkeyboard/.AdbIME
+
+state:
+  include_screenshot: true
+  include_notifications: true
+  include_ui_xml: false
